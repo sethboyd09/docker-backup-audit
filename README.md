@@ -213,6 +213,23 @@ stderr and exit 3, including in JSON mode.
 | 2 | At least one uncovered writable mount |
 | 3 | Usage/input error, unreadable or invalid inspect JSON, Docker unavailable, or no backup coverage source |
 
+## Tested with
+
+Checked on 2026-12-08 with `--live` against the three newest Docker Engine
+releases, each paired with a different recent offen/docker-volume-backup
+release. Every combination gave the same correct result: a volume backed up by
+offen and a bind mount in the include file were covered, an unlisted bind mount
+was reported, and an anonymous volume was flagged.
+
+| Docker Engine | offen/docker-volume-backup | Result |
+|---|---|---|
+| 29.10.1 | v2.51.0 | correct, exit 2 |
+| 29.9.3 | v2.50.2 | correct, exit 2 |
+| 29.8.2 | v2.49.3 | correct, exit 2 |
+
+Also run on a real Debian 13 server with Docker 29.8.1 and 18 data mounts.
+Python 3.10 through 3.13.
+
 ## Privacy
 
 There are no uploads or telemetry. Saved-file audits run offline; `--live`
