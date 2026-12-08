@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
-keywords = ["docker", "backup", "volumes", "restic", "self-hosted", "offen"]
+keywords = ["docker", "backup", "volumes", "restic", "self-hosted", "offen", "docker-volume-backup", "docker-compose", "bind-mounts", "backup-audit"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Environment :: Console",
@@ -21,6 +21,11 @@ classifiers = [
   "Topic :: System :: Archiving :: Backup",
 ]
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/sethboyd09/docker-backup-audit"
+Issues = "https://github.com/sethboyd09/docker-backup-audit/issues"
+Source = "https://github.com/sethboyd09/docker-backup-audit"
 
 [project.optional-dependencies]
 dev = [

@@ -20,6 +20,14 @@ repository:
 python -m pip install .
 ```
 
+Or straight from GitHub, without cloning:
+
+```console
+python -m pip install git+https://github.com/sethboyd09/docker-backup-audit.git@v0.1.0
+```
+
+The [v0.1.0 release](https://github.com/sethboyd09/docker-backup-audit/releases/tag/v0.1.0) also has a wheel you can install with `pip install <file>.whl`.
+
 For development:
 
 ```console
