@@ -33,6 +33,9 @@ def _parser() -> Parser:
     )
     parser.add_argument("--no-offen", action="store_true", help="disable offen backup detection")
     parser.add_argument("--json", action="store_true", help="print a JSON report")
+    parser.add_argument(
+        "--verbose", action="store_true", help="include COVERED and SKIPPED findings in text"
+    )
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     return parser
 
@@ -54,5 +57,9 @@ def main(argv: list[str] | None = None) -> int:
     except KeyboardInterrupt:
         print("Audit interrupted.", file=sys.stderr)
         return 3
-    print(json.dumps(report.json(), ensure_ascii=True) if args.json else text_report(report))
+    print(
+        json.dumps(report.json(), ensure_ascii=True)
+        if args.json
+        else text_report(report, verbose=args.verbose)
+    )
     return report.exit_code

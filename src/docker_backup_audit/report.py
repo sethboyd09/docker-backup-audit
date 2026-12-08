@@ -11,7 +11,7 @@ STATUS_WORDS = {
 VERDICTS = {"covered": "ALL COVERED", "check": "CHECK THESE", "gaps": "GAPS FOUND"}
 
 
-def text_report(report: Report) -> str:
+def text_report(report: Report, *, verbose: bool = False) -> str:
     lines: list[str] = []
     project: str | None = None
     for container in sorted(report.containers, key=lambda item: (item.project or "", item.name)):
@@ -32,6 +32,12 @@ def text_report(report: Report) -> str:
     lines.append("")
     for severity in ("error", "warning", "info"):
         for finding in report.findings:
+            if (
+                not verbose
+                and finding.severity == "info"
+                and finding.code in {"COVERED", "SKIPPED"}
+            ):
+                continue
             if finding.severity == severity:
                 location = ": ".join(part for part in (finding.container, finding.mount) if part)
                 label = f" [{location}]" if location else ""

@@ -167,6 +167,9 @@ Text output groups containers by Compose project, sorts them by name, and
 shows each data mount as `covered`, `NOT COVERED`, `partly` or `skipped`.
 Findings follow in error, warning and information order, then mount counts
 and `ALL COVERED`, `CHECK THESE` or `GAPS FOUND`.
+Text omits the `COVERED` and `SKIPPED` information findings by default because
+the mount lines already show those statuses and coverage sources. Add
+`--verbose` to include them. Other information findings remain visible.
 
 | Finding | Meaning and next step |
 |---|---|
@@ -188,7 +191,8 @@ and files named `docker.sock` are ignored. Read-only mounts count too. Windows
 containers, Swarm and Kubernetes are outside this version's scope.
 
 `--json` emits one document with `tool`, `version`, `containers`, `findings`,
-`summary` and `verdict`. Summary counts describe mounts, so one mount with
+`summary` and `verdict`. JSON always includes every finding; `--verbose` has
+no effect on JSON output. Summary counts describe mounts, so one mount with
 several findings is counted once. Mount statuses are `covered`, `not_covered`,
 `partly` and `skipped`; `covered_by` lists strings such as `include:/srv` and
 `offen:backup`. Verdicts are `covered`, `check` and `gaps`. Input errors go to

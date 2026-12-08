@@ -66,6 +66,35 @@ def test_cli_text_no_env_leak(tmp_path: Path, capsys: pytest.CaptureFixture[str]
     assert captured.out.rstrip().endswith("ALL COVERED")
 
 
+def test_cli_verbose_restores_text_findings_and_leaves_json_unchanged(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    inspect, include = write_inputs(tmp_path)
+    Path(inspect).write_text(
+        json.dumps([inspect_record(), inspect_record(name="/cache", source="/cache")]),
+        encoding="utf-8",
+    )
+    skip = tmp_path / "skip.txt"
+    skip.write_text("/cache\n", encoding="utf-8")
+    args = ["--inspect", inspect, "--include", include, "--skip", str(skip)]
+    assert main(args) == 0
+    text = capsys.readouterr().out
+    assert "covered /srv/app -> /backup/app [include:/srv]" in text
+    assert "skipped /cache -> /backup/app" in text
+    assert "INFO COVERED" not in text
+    assert "INFO SKIPPED" not in text
+    assert main([*args, "--verbose"]) == 0
+    verbose = capsys.readouterr().out
+    assert "INFO COVERED" in verbose
+    assert "INFO SKIPPED" in verbose
+    assert text.splitlines()[-2:] == verbose.splitlines()[-2:]
+    assert main([*args, "--json"]) == 0
+    normal_json = json.loads(capsys.readouterr().out)
+    assert main([*args, "--json", "--verbose"]) == 0
+    assert json.loads(capsys.readouterr().out) == normal_json
+    assert {finding["code"] for finding in normal_json["findings"]} == {"COVERED", "SKIPPED"}
+
+
 def test_stdin_inspect(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -210,7 +239,7 @@ def test_text_groups_projects_sorts_names_and_shows_statuses() -> None:
     report = audit(
         [
             container(bind("/missing"), name="z", project="home"),
-            container(bind("/srv/app"), name="b", project="home"),
+            container(bind("/srv/app"), name="b", project="home", running=False),
             container(bind("/srv/partial"), name="a", project="home"),
             container(bind("/cache"), name="helper", project=None),
         ],
@@ -226,7 +255,31 @@ def test_text_groups_projects_sorts_names_and_shows_statuses() -> None:
         assert word in text
     assert text.index("ERROR NOT_COVERED") < text.index("WARNING PARTLY_COVERED")
     assert text.index("WARNING PARTLY_COVERED") < text.index("INFO ")
+    assert "INFO STOPPED_CONTAINER" in text
+    assert "INFO COVERED" not in text
+    assert "INFO SKIPPED" not in text
     assert text.rstrip().endswith("GAPS FOUND")
+
+
+def test_text_keeps_other_information_and_does_not_mutate_findings() -> None:
+    report = Report(
+        findings=[
+            Finding("COVERED", "info", "app", "/srv/app", "Covered by include:/srv."),
+            Finding("SKIPPED", "info", "cache", "/cache", "Skipped."),
+            Finding("NO_DATA_MOUNTS", "info", "web", None, "Check stateless app."),
+            Finding("STOPPED_CONTAINER", "info", "old", None, "Stopped; data checked."),
+        ]
+    )
+    before = report.json()
+    text = text_report(report)
+    assert "INFO COVERED" not in text
+    assert "INFO SKIPPED" not in text
+    assert "INFO NO_DATA_MOUNTS" in text
+    assert "INFO STOPPED_CONTAINER" in text
+    verbose = text_report(report, verbose=True)
+    for finding in report.findings:
+        assert f"INFO {finding.code}" in verbose
+    assert report.json() == before
 
 
 def test_warning_text_verdict() -> None:

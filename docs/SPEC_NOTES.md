@@ -52,3 +52,9 @@ Claude (Anthropic) conformance fixtures without editing `conformance/`.
    Python 3.10. `conformance/` is excluded from formatting/linting because it
    is independently owned, has a different existing format, and must not be
    edited. Its generators and runner are executed separately in CI.
+
+7. **Owner text-report polish (2026-12-07, Codex (OpenAI)).** Default text
+   omits only information findings `COVERED` and `SKIPPED`; mount lines already
+   show those statuses and coverage sources. `--verbose` restores them. Other
+   findings, JSON, summary counts and exit codes retain their behavior.
+   This Owner request supersedes the original text-output wording in SPEC.md.

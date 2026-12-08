@@ -42,3 +42,19 @@ because the shared vault log and project notes are outside the writable root.
 They were not modified. The vault's Python tidy and phone-notification helpers
 were not run because Python execution was prohibited for this task. A later
 authorized vault update can reference this file without copying inspect data.
+
+## Text-report polish — 2026-12-07, Codex (OpenAI)
+
+Owner requested two presentation fixes after reporting Claude's checks green
+and live runs correct. Docker's default text now omits only `COVERED` and
+`SKIPPED` information findings; `--verbose` restores them. JSON uses the same
+unfiltered report. Updated README, specification notes and tests for default
+and verbose text, unchanged JSON, other information findings and report
+immutability. The existing severity-order test now includes a stopped container
+so its information-order assertion remains meaningful.
+
+Used cmd.exe reads, Node.js static inspection and apply_patch. No git, Python,
+PowerShell or runtime checks; no plugins or conformance edits. Runtime checks
+are left to Claude as requested. Shared development log and project-ideas note
+updated in the current writable vault. Python vault tidy and notification
+helper were not run under the Owner's execution restriction.
